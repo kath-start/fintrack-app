@@ -1,0 +1,406 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FINTRACK — Movimientos CRUD</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0B1F3A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1E3A5F',
+        'on-primary-container': '#D6E3FF',
+        'secondary': '#006C4A',
+        'on-secondary': '#FFFFFF',
+        'secondary-soft': '#D1FAE5',
+        'on-secondary-soft': '#064E3B',
+        'background': '#F6F8FB',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'surface-container-low': '#F1F5F9',
+        'surface-container': '#E2E8F0',
+        'on-surface': '#0F172A',
+        'on-surface-variant': '#475569',
+        'outline': '#64748B',
+        'outline-variant': '#E2E8F0',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-soft': '#FEE2E2',
+        'on-error-soft': '#991B1B',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Radio Canada Big"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-screen w-full max-w-[390px] mx-auto bg-background flex flex-col pb-24">
+
+    <!-- Top Header -->
+    <header class="px-page-margin pt-6 pb-4 flex items-center justify-between bg-surface border-b border-outline-variant">
+      <div>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-secondary">REGISTRO EN VIVO</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Movimientos</h1>
+      </div>
+
+      <button id="btn-new-tx" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container active:scale-[0.98] transition-transform duration-state-change">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Nuevo</span>
+      </button>
+    </header>
+
+    <main class="px-page-margin pt-gutter-xl flex flex-col gap-section">
+
+      <!-- Dynamic Totals Summary -->
+      <section aria-label="Resumen filtrado" class="grid grid-cols-2 gap-gutter-md">
+        <div class="rounded-lg bg-surface border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Ingresos</span>
+          <span id="sum-income" data-design-text-token="title-lg" class="font-headline text-title-lg text-secondary tabular-nums">$0.00</span>
+        </div>
+        <div class="rounded-lg bg-surface border border-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Gastos</span>
+          <span id="sum-expense" data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface tabular-nums">$0.00</span>
+        </div>
+      </section>
+
+      <!-- Filters: Type & Category -->
+      <section aria-label="Filtros de movimientos" class="flex flex-col gap-gutter-sm">
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <button type="button" data-type-filter="all" class="type-pill py-2 rounded-full bg-primary text-on-primary font-label text-label-md">Todos</button>
+          <button type="button" data-type-filter="income" class="type-pill py-2 rounded-full bg-surface border border-outline-variant text-on-surface-variant font-label text-label-md">Ingresos</button>
+          <button type="button" data-type-filter="expense" class="type-pill py-2 rounded-full bg-surface border border-outline-variant text-on-surface-variant font-label text-label-md">Gastos</button>
+        </div>
+
+        <select id="filter-category" class="w-full px-3 py-2.5 rounded bg-surface border border-outline-variant text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+          <option value="all">Todas las categorías</option>
+          <option value="Alimentación">Alimentación</option>
+          <option value="Transporte">Transporte</option>
+          <option value="Vivienda">Vivienda</option>
+          <option value="Salud">Salud</option>
+          <option value="Educación">Educación</option>
+          <option value="Entretenimiento">Entretenimiento</option>
+          <option value="Salario">Salario</option>
+          <option value="Freelance">Freelance</option>
+        </select>
+      </section>
+
+      <!-- Transactions List -->
+      <section aria-label="Listado de movimientos" class="flex flex-col gap-gutter-md">
+        <div id="tx-list" class="flex flex-col gap-gutter-sm"></div>
+
+        <div id="tx-empty" class="hidden rounded-lg bg-surface border border-outline-variant p-section text-center flex flex-col items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[32px] text-outline">receipt_long</span>
+          <p data-design-text-token="title-md" class="font-body text-title-md text-on-surface">Sin movimientos en este filtro</p>
+          <button id="btn-clear-tx" type="button" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md">Ver todos</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Add / Edit Transaction Modal Sheet -->
+    <div id="tx-modal" class="hidden fixed inset-0 z-40 flex items-end justify-center bg-primary/50">
+      <div class="w-full max-w-[390px] bg-surface rounded-t-xl p-page-margin pb-8 flex flex-col gap-gutter-md shadow-xl">
+        <div class="flex items-center justify-between">
+          <h2 id="tx-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Nuevo movimiento</h2>
+          <button id="btn-close-tx" type="button" aria-label="Cerrar formulario" class="w-9 h-9 rounded-full bg-surface-container-low text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+
+        <form id="tx-form" class="flex flex-col gap-gutter-md" novalidate>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Tipo</span>
+              <select id="tx-type" class="rounded bg-surface border border-outline-variant text-body-md text-on-surface">
+                <option value="expense">Gasto</option>
+                <option value="income">Ingreso</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Monto (USD)</span>
+              <input id="tx-amount" type="number" step="0.01" placeholder="45.00" class="rounded bg-surface border border-outline-variant text-body-md text-on-surface tabular-nums">
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Categoría</span>
+              <select id="tx-category" class="rounded bg-surface border border-outline-variant text-body-md text-on-surface">
+                <option value="Alimentación">Alimentación</option>
+                <option value="Transporte">Transporte</option>
+                <option value="Vivienda">Vivienda</option>
+                <option value="Salud">Salud</option>
+                <option value="Educación">Educación</option>
+                <option value="Entretenimiento">Entretenimiento</option>
+                <option value="Salario">Salario</option>
+                <option value="Freelance">Freelance</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface">Método de pago</span>
+              <select id="tx-method" class="rounded bg-surface border border-outline-variant text-body-md text-on-surface">
+                <option value="Tarjeta débito">Tarjeta débito</option>
+                <option value="Efectivo">Efectivo</option>
+                <option value="Transferencia">Transferencia</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Descripción</span>
+            <input id="tx-desc" type="text" placeholder="Ej. Cena con amigos" class="rounded bg-surface border border-outline-variant text-body-md text-on-surface">
+          </label>
+
+          <p id="tx-error" class="hidden font-body text-body-md text-error" role="alert"></p>
+
+          <button type="submit" class="w-full py-3 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container">
+            Guardar registro
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation (5 options - exact parity with FinTrackInicio) -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface border-t border-outline-variant px-2 py-2 grid grid-cols-5 items-center">
+      <a href="inicio.html" class="flex flex-col items-center gap-0.5 text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined text-[22px]">home</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Inicio</span>
+      </a>
+      <a href="FinTrackMovimientos.html" class="flex flex-col items-center gap-0.5 text-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">receipt_long</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Movimientos</span>
+      </a>
+      <button type="button" class="flex flex-col items-center gap-0.5 text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined text-[22px]">pie_chart</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Presupuestos</span>
+      </button>
+      <button type="button" class="flex flex-col items-center gap-0.5 text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined text-[22px]">savings</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Ahorros</span>
+      </button>
+      <button type="button" class="flex flex-col items-center gap-0.5 text-on-surface-variant hover:text-primary">
+        <span class="material-symbols-outlined text-[22px]">person</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Perfil</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var transactions = [
+        { id: 1, type: 'income', desc: 'Salario mensual', category: 'Salario', method: 'Transferencia', date: '01 Dic', amount: 3200.00 },
+        { id: 2, type: 'income', desc: 'Proyecto diseño UX', category: 'Freelance', method: 'Transferencia', date: '30 Nov', amount: 650.00 },
+        { id: 3, type: 'expense', desc: 'Supermercado Central', category: 'Alimentación', method: 'Tarjeta débito', date: '30 Nov', amount: 84.50 },
+        { id: 4, type: 'expense', desc: 'Combustible y peaje', category: 'Transporte', method: 'Efectivo', date: '29 Nov', amount: 42.00 },
+        { id: 5, type: 'expense', desc: 'Renta apartamento', category: 'Vivienda', method: 'Transferencia', date: '28 Nov', amount: 950.00 },
+        { id: 6, type: 'expense', desc: 'Consulta odontológica', category: 'Salud', method: 'Tarjeta débito', date: '26 Nov', amount: 110.00 }
+      ];
+
+      var typeFilter = 'all';
+      var catFilter = 'all';
+      var editingId = null;
+
+      function render() {
+        var list = document.getElementById('tx-list');
+        var empty = document.getElementById('tx-empty');
+        var filtered = transactions.filter(function (t) {
+          var mt = typeFilter === 'all' || t.type === typeFilter;
+          var mc = catFilter === 'all' || t.category === catFilter;
+          return mt && mc;
+        });
+
+        var inc = 0;
+        var exp = 0;
+        filtered.forEach(function (t) {
+          if (t.type === 'income') inc += t.amount;
+          else exp += t.amount;
+        });
+        document.getElementById('sum-income').textContent = '$' + inc.toFixed(2);
+        document.getElementById('sum-expense').textContent = '$' + exp.toFixed(2);
+
+        list.innerHTML = '';
+        if (filtered.length === 0) {
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        filtered.forEach(function (t) {
+          var row = document.createElement('article');
+          row.className = 'rounded-lg bg-surface border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-sm';
+          var isInc = t.type === 'income';
+          row.innerHTML =
+            '<div class="min-w-0 flex-1">' +
+              '<p class="font-body text-title-md text-on-surface truncate">' + t.desc + '</p>' +
+              '<p class="font-body text-body-md text-on-surface-variant">' + t.date + ' · ' + t.category + ' · ' + t.method + '</p>' +
+            '</div>' +
+            '<div class="flex items-center gap-gutter-sm shrink-0">' +
+              '<span class="font-mono text-mono-md tabular-nums ' + (isInc ? 'text-secondary' : 'text-on-surface') + '">' + (isInc ? '+' : '-') + '$' + t.amount.toFixed(2) + '</span>' +
+              '<button type="button" data-edit="' + t.id + '" aria-label="Editar" class="p-1.5 rounded bg-surface-container-low text-primary hover:bg-surface-container">' +
+                '<span class="material-symbols-outlined text-[16px]">edit</span>' +
+              '</button>' +
+              '<button type="button" data-del="' + t.id + '" aria-label="Eliminar" class="p-1.5 rounded bg-error-soft text-on-error-soft hover:opacity-90">' +
+                '<span class="material-symbols-outlined text-[16px]">delete</span>' +
+              '</button>' +
+            '</div>';
+          list.appendChild(row);
+        });
+      }
+
+      document.querySelectorAll('.type-pill').forEach(function (p) {
+        p.addEventListener('click', function () {
+          typeFilter = p.getAttribute('data-type-filter');
+          document.querySelectorAll('.type-pill').forEach(function (x) {
+            x.className = 'type-pill py-2 rounded-full bg-surface border border-outline-variant text-on-surface-variant font-label text-label-md';
+          });
+          p.className = 'type-pill py-2 rounded-full bg-primary text-on-primary font-label text-label-md';
+          render();
+        });
+      });
+
+      document.getElementById('filter-category').addEventListener('change', function (e) {
+        catFilter = e.target.value;
+        render();
+      });
+
+      document.getElementById('btn-clear-tx').addEventListener('click', function () {
+        typeFilter = 'all';
+        catFilter = 'all';
+        document.getElementById('filter-category').value = 'all';
+        render();
+      });
+
+      function openModal(tx) {
+        editingId = tx ? tx.id : null;
+        document.getElementById('tx-modal-title').textContent = tx ? 'Editar movimiento' : 'Nuevo movimiento';
+        document.getElementById('tx-type').value = tx ? tx.type : 'expense';
+        document.getElementById('tx-amount').value = tx ? tx.amount : '';
+        document.getElementById('tx-category').value = tx ? tx.category : 'Alimentación';
+        document.getElementById('tx-method').value = tx ? tx.method : 'Tarjeta débito';
+        document.getElementById('tx-desc').value = tx ? tx.desc : '';
+        document.getElementById('tx-error').classList.add('hidden');
+        document.getElementById('tx-modal').classList.remove('hidden');
+      }
+
+      document.getElementById('btn-new-tx').addEventListener('click', function () { openModal(null); });
+      document.getElementById('btn-close-tx').addEventListener('click', function () {
+        document.getElementById('tx-modal').classList.add('hidden');
+      });
+
+      document.addEventListener('click', function (e) {
+        var delBtn = e.target.closest('[data-del]');
+        if (delBtn) {
+          var id = Number(delBtn.getAttribute('data-del'));
+          transactions = transactions.filter(function (t) { return t.id !== id; });
+          render();
+          return;
+        }
+        var editBtn = e.target.closest('[data-edit]');
+        if (editBtn) {
+          var eid = Number(editBtn.getAttribute('data-edit'));
+          var found = transactions.find(function (t) { return t.id === eid; });
+          if (found) openModal(found);
+        }
+      });
+
+      document.getElementById('tx-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var type = document.getElementById('tx-type').value;
+        var amount = parseFloat(document.getElementById('tx-amount').value);
+        var category = document.getElementById('tx-category').value;
+        var method = document.getElementById('tx-method').value;
+        var desc = document.getElementById('tx-desc').value.trim();
+        var err = document.getElementById('tx-error');
+
+        if (!desc || isNaN(amount) || amount <= 0) {
+          err.textContent = 'Ingresa una descripción y un monto mayor a 0.';
+          err.classList.remove('hidden');
+          return;
+        }
+
+        if (editingId) {
+          transactions = transactions.map(function (t) {
+            return t.id === editingId ? { id: t.id, type: type, desc: desc, category: category, method: method, date: t.date, amount: amount } : t;
+          });
+        } else {
+          transactions.unshift({
+            id: Date.now(),
+            type: type,
+            desc: desc,
+            category: category,
+            method: method,
+            date: '01 Dic',
+            amount: amount
+          });
+        }
+
+        document.getElementById('tx-modal').classList.add('hidden');
+        render();
+      });
+
+      render();
+    })();
+  </script>
+
+
+</body></html>
